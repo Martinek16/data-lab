@@ -29,7 +29,7 @@ python nba-app/app.py      # website on http://127.0.0.1:5000, downloads new dat
 python run_all.py          # everything again, also the analysis and the tests of the models
 ```
 
-The website shows the saved data at once and gets new data in the background (about two minutes): every time it
+The first start downloads five seasons and takes about 20 minutes. After that the website shows the saved data at once and gets new data in the background (about two minutes): every time it
 is started, and when somebody opens a page and the data are older than 30 minutes. Then the page loads again.
 
 Some parts can be used alone:
