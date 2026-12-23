@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+nba-database/nba.db
+nba-injury/reports/
+nba-app/today.pkl
+nba-injury/injuries_parsed.csv

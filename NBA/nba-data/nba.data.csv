@@ -1,0 +1,31 @@
+team_id,abbr,name,city,conference,division,arena,timezone,primary_color,secondary_color
+1610612737,ATL,Atlanta Hawks,Atlanta,East,Southeast,State Farm Arena,America/New_York,#E03A3E,#C1D32F
+1610612738,BOS,Boston Celtics,Boston,East,Atlantic,TD Garden,America/New_York,#007A33,#BA9653
+1610612751,BKN,Brooklyn Nets,Brooklyn,East,Atlantic,Barclays Center,America/New_York,#000000,#FFFFFF
+1610612766,CHA,Charlotte Hornets,Charlotte,East,Southeast,Spectrum Center,America/New_York,#1D1160,#00788C
+1610612741,CHI,Chicago Bulls,Chicago,East,Central,United Center,America/Chicago,#CE1141,#000000
+1610612739,CLE,Cleveland Cavaliers,Cleveland,East,Central,Rocket Mortgage FieldHouse,America/New_York,#860038,#041E42
+1610612742,DAL,Dallas Mavericks,Dallas,West,Southwest,American Airlines Center,America/Chicago,#00538C,#002B5E
+1610612743,DEN,Denver Nuggets,Denver,West,Northwest,Ball Arena,America/Denver,#0E2240,#FEC524
+1610612765,DET,Detroit Pistons,Detroit,East,Central,Little Caesars Arena,America/New_York,#C8102E,#006BB6
+1610612744,GSW,Golden State Warriors,San Francisco,West,Pacific,Chase Center,America/Los_Angeles,#1D428A,#FFC72C
+1610612745,HOU,Houston Rockets,Houston,West,Southwest,Toyota Center,America/Chicago,#CE1141,#000000
+1610612754,IND,Indiana Pacers,Indiana,East,Central,Gainbridge Fieldhouse,America/New_York,#002D62,#FDBB30
+1610612746,LAC,LA Clippers,Los Angeles,West,Pacific,Intuit Dome,America/Los_Angeles,#C8102E,#1D428A
+1610612747,LAL,Los Angeles Lakers,Los Angeles,West,Pacific,Crypto.com Arena,America/Los_Angeles,#552583,#FDB927
+1610612763,MEM,Memphis Grizzlies,Memphis,West,Southwest,FedExForum,America/Chicago,#5D76A9,#12173F
+1610612748,MIA,Miami Heat,Miami,East,Southeast,Kaseya Center,America/New_York,#98002E,#F9A01B
+1610612749,MIL,Milwaukee Bucks,Milwaukee,East,Central,Fiserv Forum,America/Chicago,#00471B,#EEE1C6
+1610612750,MIN,Minnesota Timberwolves,Minnesota,West,Northwest,Target Center,America/Chicago,#0C2340,#78BE20
+1610612740,NOP,New Orleans Pelicans,New Orleans,West,Southwest,Smoothie King Center,America/Chicago,#0C2340,#C8102E
+1610612752,NYK,New York Knicks,New York,East,Atlantic,Madison Square Garden,America/New_York,#006BB6,#F58426
+1610612760,OKC,Oklahoma City Thunder,Oklahoma City,West,Northwest,Paycom Center,America/Chicago,#007AC1,#EF3B24
+1610612753,ORL,Orlando Magic,Orlando,East,Southeast,Kia Center,America/New_York,#0077C0,#C4CED4
+1610612755,PHI,Philadelphia 76ers,Philadelphia,East,Atlantic,Wells Fargo Center,America/New_York,#006BB6,#ED174C
+1610612756,PHX,Phoenix Suns,Phoenix,West,Pacific,Footprint Center,America/Phoenix,#1D1160,#E56020
+1610612757,POR,Portland Trail Blazers,Portland,West,Northwest,Moda Center,America/Los_Angeles,#E03A3E,#000000
+1610612758,SAC,Sacramento Kings,Sacramento,West,Pacific,Golden 1 Center,America/Los_Angeles,#5A2D81,#63727A
+1610612759,SAS,San Antonio Spurs,San Antonio,West,Southwest,Frost Bank Center,America/Chicago,#C4CED4,#000000
+1610612761,TOR,Toronto Raptors,Toronto,East,Atlantic,Scotiabank Arena,America/Toronto,#CE1141,#000000
+1610612762,UTA,Utah Jazz,Utah,West,Northwest,Delta Center,America/Denver,#002B5C,#F9A01B
+1610612764,WAS,Washington Wizards,Washington,East,Southeast,Capital One Arena,America/New_York,#002B5C,#E31837

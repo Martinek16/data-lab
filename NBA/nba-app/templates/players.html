@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, face %}
+{% block title %}Players | {% endblock %}
+{% block content %}
+<h1>Players</h1>
+<section class="card">
+  <div class="filters">
+    <label>Name <input type="search" data-filter="name"></label>
+    <label>Team <select data-filter="team"><option value="">All</option>{% for t in team_info|sort %}<option>{{ t }}</option>{% endfor %}</select></label>
+    <label>Position <select data-filter="position"><option value="">All</option><option value="G">Guard</option><option value="F">Forward</option><option value="C">Center</option></select></label>
+    <label>Minutes per game <select data-filter="min"><option value="0">All</option><option value="15">15+</option><option value="20" selected>20+</option><option value="30">30+</option></select></label>
+    <span class="muted" id="shown"></span>
+  </div>
+  <div class="scroll"><table class="sortable even players-table" id="list">
+  <thead><tr><th>Player</th><th>Team</th><th>Position</th><th>Games</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th><th>Tov</th><th>FG</th><th>3P</th><th>FT</th><th>+/&minus;</th><th title="Points per game the team is better with him">Team with him</th></tr></thead>
+  <tbody>{% for p in players %}
+  <tr data-name="{{ p.key }}" data-team="{{ p.team }}" data-position="{{ p.position }}" data-min="{{ p.min }}" {% if p.min < 20 %}hidden{% endif %}><td>{{ face(p.id) }} <a href="/player/{{ p.id }}">{{ p.name }}</a></td><td>{{ logo(p.team, team_info)|replace("<img ", "<img loading=lazy ")|safe }} {{ p.team }}</td><td>{{ p.position }}</td><td>{{ p.games }}</td>{% for c in ["min", "pts", "reb", "ast", "stl", "blk", "tov"] %}<td>{{ p[c]|num }}</td>{% endfor %}<td>{{ p.fg|percent }}</td><td>{{ p.fg3|percent }}</td><td>{{ p.ft|percent }}</td><td>{{ p.plus_minus|signed }}</td><td><b>{{ p.value|signed }}</b></td></tr>
+  {% endfor %}</tbody></table></div>
+  {% set best = players|selectattr("value")|selectattr("min", "ge", 20)|sort(attribute="value", reverse=true)|first %}
+  {% if best %}<p class="muted">Team with him: how many points per game the team is better when he plays than when he does not. {{ best.name }} has {{ best.value|signed }}, so {{ best.team }} is {{ best.value|num }} points better in games with him. Empty means fewer than 5 games with or without him. Other injuries and luck are also in this number.</p>{% endif %}
+</section>
+{% endblock %}

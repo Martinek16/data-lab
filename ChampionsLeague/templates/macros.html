@@ -1,0 +1,4 @@
+{# th: short name, full name on hover, click sorts the column. pills: choice above the table. #}
+{% macro th(short, full="", class="") %}<th class="{{ class }}"><button type="button"{% if full %} title="{{ full }}"{% endif %}>{{ short }}</button></th>{% endmacro %}
+{% macro legend() %}<ul class="legend"><li class="z1">1-8: directly to the last 16</li><li class="z2">9-24: play-off for the last 16</li><li class="z3">25-36: out</li></ul>{% endmacro %}
+{% macro pills(name, options, current, extra="") %}<p class="pills">{% for key, text in options.items() %}<a href="?{{ name }}={{ key }}{{ extra }}"{% if key == current %} class="on" aria-current="true"{% endif %}>{{ text }}</a>{% endfor %}</p>{% endmacro %}

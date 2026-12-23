@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Champions League{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+  <b><a href="/">Champions League {{ info.season }}</a></b>
+  {% for key, url, text in [("chances", "/", "Winner"), ("check", "/check", "Start vs now"), ("results", "/results", "Round by round"), ("teams", "/teams", "Team strength")] %}
+  <a href="{{ url }}"{% if page == key %} class="on" aria-current="page"{% endif %}>{{ text }}</a>
+  {% endfor %}
+</nav>
+<main>
+{% if info.knockout %}<p class="note">The knockout stage is already drawn. These pages do not use the real pairs.</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='sort.js') }}"></script>
+</body>
+</html>

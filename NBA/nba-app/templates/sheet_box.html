@@ -1,0 +1,10 @@
+{% from "macros.html" import logo %}
+<h2>{{ g.game_date }}: {{ g.away_team }} {{ g.away_pts }} : {{ g.home_pts }} {{ g.home_team }}</h2>
+{% for team, rows, total in sides %}
+<h3>{{ logo(team, team_info) }} {{ team_info[team].name }}</h3>
+<div class="scroll"><table>
+<tr><th>Player</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th><th>Tov</th><th>FG</th><th>3P</th><th>FT</th><th>+/&minus;</th></tr>
+{% for p in rows %}<tr><td><a href="/player/{{ p.player_id }}">{{ p.player_name }}</a></td><td>{{ p.min|num(0) }}</td><td><b>{{ p.pts }}</b></td>{% for c in ["reb", "ast", "stl", "blk", "tov"] %}<td>{{ p[c] }}</td>{% endfor %}<td>{{ p.fgm }}/{{ p.fga }}</td><td>{{ p.fg3m }}/{{ p.fg3a }}</td><td>{{ p.ftm }}/{{ p.fta }}</td><td>{{ p.plus_minus|signed(0) }}</td></tr>{% endfor %}
+<tr><td><b>Total</b></td><td></td><td><b>{{ total.pts|int }}</b></td>{% for c in ["reb", "ast", "stl", "blk", "tov"] %}<td>{{ total[c]|int }}</td>{% endfor %}<td>{{ total.fgm|int }}/{{ total.fga|int }}</td><td>{{ total.fg3m|int }}/{{ total.fg3a|int }}</td><td>{{ total.ftm|int }}/{{ total.fta|int }}</td><td></td></tr>
+</table></div>
+{% endfor %}

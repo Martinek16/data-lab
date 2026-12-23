@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, form %}
+{% block title %}Teams | {% endblock %}
+{% block content %}
+<div class="title"><h1>Teams</h1><span class="seeds"><span id="places">Place in the whole NBA. Color by conference:</span> <b class="seed in">1-6</b> playoffs <b class="seed maybe">7-10</b> play-in <b class="seed">11-15</b> out</span><div class="pills"><button class="on" data-conference-button="">All</button><button data-conference-button="East">East</button><button data-conference-button="West">West</button></div></div>
+<section class="card">
+  <div class="scroll"><table class="sortable even teams-table" id="list">
+  <thead><tr><th>#</th><th>Team</th><th>Record</th><th>Wins</th><th>Home</th><th>Away</th><th class="last5">Last 5</th><th>Scored</th><th>Allowed</th><th>Total</th><th>Margin</th><th>FG</th><th>3P</th><th>FT</th><th>Rebounds</th><th>Assists</th><th>Steals</th><th>Blocks</th><th>Turnovers</th></tr></thead>
+  <tbody>{% for t in teams %}
+  <tr data-conference="{{ team_info[t.team].conference }}"><td><b class="seed {{ 'in' if t.seed <= 6 else 'maybe' if t.seed <= 10 }}" data-all="{{ loop.index }}" data-conference="{{ t.seed }}">{{ loop.index }}</b></td><td>{{ logo(t.team, team_info) }} <a href="/team/{{ t.team }}">{{ team_info[t.team].name }}</a></td><td>{{ t.record }}</td><td>{{ t.wins|percent }}</td><td>{{ t.home.record }}</td><td>{{ t.away.record }}</td>
+  <td>{{ form(t.form) }}</td>
+  <td>{{ t.scored|num }}</td><td>{{ t.allowed|num }}</td><td>{{ t.points|num }}</td><td class="{{ 'good' if t.margin > 0 else 'bad' }}">{{ t.margin|signed }}</td><td>{{ t.fg|percent }}</td><td>{{ t.fg3|percent }}</td><td>{{ t.ft|percent }}</td><td>{{ t.reb|num }}</td><td>{{ t.ast|num }}</td><td>{{ t.stl|num }}</td><td>{{ t.blk|num }}</td><td>{{ t.tov|num }}</td></tr>
+  {% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

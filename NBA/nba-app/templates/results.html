@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo %}
+{% block title %}Results | {% endblock %}
+{% macro cells(s) %}<td>{{ s.won }} of {{ s.played }}</td><td><b>{{ s.share|percent }}</b></td><td class="muted">{{ s.said|percent }}</td>{% endmacro %}
+{% block content %}
+<h1>Results</h1>
+{% if not days %}<p>No finished games yet.</p>{% else %}
+<div class="results-top">
+<section class="card">
+  <h2>How good are our picks?</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th colspan="3">This season</th><th colspan="3">Last 14 days with games</th></tr>
+    <tr><th>Bet</th><th>Right</th><th></th><th>We said</th><th>Right</th><th></th><th>We said</th></tr>
+    {% for name, all, last in rows %}<tr><td>{{ name }}</td>{{ cells(all) }}{{ cells(last) }}</tr>{% endfor %}
+  </table></div>
+  <p class="muted">Right should be close to what we said. {% if profit is not none %}The same stake on every winner with the real odds: {{ (profit * 100)|signed }}%.{% endif %}</p>
+</section>
+<section class="card">
+  <h2>When we say 60%, is it 60%?</h2>
+  <table>
+    <tr><th>We said</th><th>Games</th><th>Players</th></tr>
+    {% for name, team, player in chances %}<tr><td>{{ name }}</td>{% for s in [team, player] %}<td>{% if s.played %}<b>{{ s.share|percent }}</b> <span class="muted">of {{ s.played }}</span>{% else %}-{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+</section>
+</div>
+<div class="title"><h2>Games on {{ day }}</h2>
+  {% set i = days.index(day) %}
+  <form class="pills">{% if i + 1 < days|length %}<a href="?day={{ days[i + 1] }}">Day before</a>{% endif %}
+  <select name="day" aria-label="Day" onchange="this.form.submit()">{% for d in days %}<option {% if d == day %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  {% if i > 0 %}<a href="?day={{ days[i - 1] }}">Next day</a>{% endif %}</form>
+</div>
+<div class="graded">
+{% for c in cards %}
+<section class="card">
+  <button class="graded-top" data-sheet="/box/{{ c.game_id }}" title="Box score">{{ logo(c.away, team_info) }} {{ c.away }} <b>{{ c.away_pts }} : {{ c.home_pts }}</b> {{ c.home }} {{ logo(c.home, team_info) }}</button>
+  <table>
+  {% for p in c.picks %}<tr><td>{% if p.kind == "winner" %}{{ p.name }} wins{% elif p.kind == "handicap" %}{{ p.name }} {{ p.line|signed }}{% elif p.kind == "total" %}{{ p.name }} {{ p.line }}{% else %}<a href="/player/{{ p.player_id }}">{{ p.name }}</a> {{ p.side }} {{ p.line }} {{ {"pts": "points", "reb": "rebounds", "ast": "assists"}[p.kind] }}{% endif %}</td>
+  <td class="muted">{{ p.model|percent }}</td>
+  <td>{% if p.real is none %}-{% elif p.kind in ["winner", "handicap"] %}{{ p.real|signed(0) }}{% else %}{{ p.real|num(0) }}{% endif %}</td>
+  <td>{% if p.won is none %}<span class="muted">void</span>{% elif p.won %}<b class="good">&#10003;</b>{% else %}<b class="bad">&#10007;</b>{% endif %}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endfor %}
+</div>
+<p class="muted">{{ before }} finished picks were saved before the game. The others were calculated later with models that learned only from past seasons, but there we already knew who did not play, so they can be a little too good.</p>
+{% endif %}
+{% endblock %}

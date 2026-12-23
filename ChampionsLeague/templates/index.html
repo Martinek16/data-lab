@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import th, pills, legend %}
+{% macro change(points, form="%+d") %}{% if points %} <small class="{{ 'good' if points > 0 else 'bad' }}">{{ form|format(points) }}</small>{% endif %}{% endmacro %}
+{% block content %}
+{% set zones = {"Top 8": "z1", "Play-off": "z2", "Out": "z3"} %}
+{% set now = view == "now" %}
+<div class="title">
+<h1>{% if view == "now" %}Who will win? Prediction now{% else %}Who would win? Prediction at the start{% endif %}</h1>
+{{ pills("view", views, view) }}
+</div>
+<p>10,000 simulations of the rest of the season, the chance to win the Champions League.
+{% if view == "now" %}Uses all results until today ({{ info.rounds }} of 8 rounds).
+<small class="good">+5</small> / <small class="bad">-5</small> = change since the start of the season, in percentage points.
+{% else %}Uses only results from before the season. <a href="/check">See how good this prediction was.</a>{% endif %}</p>
+<ol class="favourites">
+{% for t in favourites %}<li><span>{{ t.team }}</span><b>{{ t.winner|percent(1) }}</b>{{ change(changes[t.team]["winner"], "%+.1f") }}</li>{% endfor %}
+</ol>
+
+<h2>Bracket</h2>
+<p>Click the team you think goes through, the next rounds change with it. The number is the team's chance to win
+that pair. At the start the favourite wins every pair and the league phase ends as predicted.
+<button type="button" id="reset">Reset</button></p>
+<div class="scroll"><div class="bracket" id="bracket"></div></div>
+<p id="champion" class="champion" aria-live="polite"></p>
+<script type="application/json" id="bracket-data">{{ bracket|tojson }}</script>
+
+<h2>All 36 teams</h2>
+<p>The grey columns are chances in percent: in how many of the 10,000 simulations the team reached each round.
+{% if view == "now" %}<b>±Win</b> is the change of the chance to win since the start of the season, hold the mouse over another chance to see its change.{% endif %}</p>
+<div class="scroll"><table class="sort fixed chances">
+<colgroup><col class="num"><col class="name">{% if now %}<col class="zone"><col class="num"><col class="num"><col class="num">{% endif %}<col class="zone"><col class="num"><col span="6" class="pct"><col class="win">{% if now %}<col class="change">{% endif %}</colgroup>
+<thead>
+<tr class="groups"><th colspan="2"></th>{% if now %}<th colspan="2" class="gap">At the start</th><th colspan="2" class="gap">Table now</th>{% endif %}<th colspan="2" class="gap">{{ "Predicted now" if now else "Predicted" }}</th><th colspan="{{ 8 if now else 7 }}" class="gap pct-cell">Chance in %</th></tr>
+<tr>{{ th("#", "Predicted place in the league phase") }}{{ th("Team") }}{% if now %}{{ th("Finish", "Predicted at the start of the season", "gap") }}{{ th("Pts", "Points predicted at the start") }}{{ th("Place", "Real place now", "gap") }}{{ th("Pts", "Real points now") }}{% endif %}{{ th("Finish", "Top 8, play-off (places 9-24) or out", "gap") }}{{ th("Pts", "Predicted points after 8 rounds") }}{{ th("T8", "Finishes in the top 8", "gap") }}{{ th("T24", "Finishes in the top 24") }}{{ th("R16", "Reaches the last 16") }}{{ th("QF", "Reaches the quarter-final") }}{{ th("SF", "Reaches the semi-final") }}{{ th("F", "Reaches the final") }}{{ th("Win", "Wins the Champions League") }}{% if now %}{{ th("±Win", "Change of the chance to win since the start of the season, in percentage points") }}{% endif %}</tr></thead>
+<tbody>
+{% for t in table %}
+<tr class="{{ zones[t.zone] }}"><td>{{ t.predicted }}</td><td class="main">{{ t.team }}</td>{% if now %}{% set s = start[t.team] %}<td class="minor gap">{{ s.zone }}</td><td class="minor">{{ "%.0f"|format(s.expected_points) }}</td><td class="gap">{{ t.place }}</td><td>{{ t.points }}</td>{% endif %}<td class="main gap">{{ t.zone }}</td><td>{{ "%.0f"|format(t.expected_points) }}</td>{% for r in rounds %}<td class="pct-cell {{ 'main' if r == 'winner' else 'minor' }}{{ ' gap' if loop.first }}" data-value="{{ t[r] }}"{% if now and r != "winner" %} title="since the start: {{ '%+d'|format(changes[t.team][r]) }}"{% endif %}>{{ t[r]|percent(1 if r == "winner" else 0) }}</td>{% endfor %}{% if now %}{% set x = changes[t.team]["winner"] %}<td class="pct-cell minor {{ 'good' if x > 0 else 'bad' if x < 0 }}" data-value="{{ x }}">{{ "%+.1f"|format(x) if x else "0" }}</td>{% endif %}</tr>
+{% endfor %}
+</tbody></table></div>
+{{ legend() }}
+<script src="{{ url_for('static', filename='bracket.js') }}"></script>
+{% endblock %}

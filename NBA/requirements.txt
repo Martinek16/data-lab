@@ -1,0 +1,9 @@
+pandas
+numpy
+scikit-learn
+flask
+requests
+nba_api
+pdfplumber
+tzdata
+pytest

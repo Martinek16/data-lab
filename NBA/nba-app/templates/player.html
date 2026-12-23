@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, stat_table %}
+{% block title %}{{ p.name }} | {% endblock %}
+{% block content %}
+<div class="head">
+  <img src="https://cdn.nba.com/headshots/nba/latest/260x190/{{ p.id }}.png" alt="" onerror="this.remove()">
+  <div><h1>{{ p.name }}</h1>{{ logo(p.team, team_info) }} <a href="/team/{{ p.team }}">{{ team_info[p.team].name }}</a>
+  <span class="muted">{% for v in ["#" ~ info.jersey if info.jersey, info.position, info.height, info.country] if v %}{{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+  {% if status %}<div class="bad">{{ status.status|capitalize }}: {{ status.reason }}</div>{% endif %}</div>
+</div>
+
+<section class="card"><h2>Averages</h2>
+{{ stat_table(columns, rows, p.rank, "League rank") }}
+{% if p.rank %}<p class="muted">Rank is among all players with 20 or more minutes per game.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ team_info[p.team].short }} with and without him</h2>
+  <div class="two">
+    <div class="scroll"><table>
+      <tr><th></th><th>Games</th><th>Wins</th><th>Scored</th><th>Allowed</th>{% if chance %}<th>Chance today</th>{% endif %}</tr>
+      {% for key in ["with", "without"] %}{% set c = team_split[key] %}
+      <tr><td>{{ key|capitalize }} him</td>{% if c %}<td>{{ c.games|int }}</td><td>{{ c.wins|percent }}</td><td>{{ c.scored|num }}</td><td>{{ c.allowed|num }}</td>{% else %}<td>0</td><td>-</td><td>-</td><td>-</td>{% endif %}{% if chance %}<td><b>{{ chance[key]|percent }}</b></td>{% endif %}</tr>
+      {% endfor %}
+    </table>
+    {% if p.value is not none %}<p>The team is <b>{{ p.value|signed }}</b> points per game with him compared to without him.</p>{% endif %}</div>
+    {% if mates %}<div class="scroll"><table>
+      <tr><th>Points of teammates</th><th>With him</th><th>Without him</th><th>Change</th></tr>
+      {% for m in mates %}<tr><td>{% if m.id %}<a href="/player/{{ m.id }}">{{ m.player_name }}</a>{% else %}{{ m.player_name }}{% endif %}</td><td>{{ m["pts with"]|num }}</td><td>{{ m["pts without"]|num }}</td><td class="{{ 'good' if m['pts change'] > 0 else 'bad' }}">{{ m["pts change"]|signed }}</td></tr>{% endfor %}
+    </table></div>{% endif %}
+  </div>
+</section>
+
+<section class="card"><h2>Games</h2><p class="muted">Click a game for all his numbers.</p><div class="scroll"><table>
+<tr><th>Date</th><th>Opponent</th><th>Result</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th><th>Tov</th><th>FG</th><th>3P</th><th>FT</th><th></th></tr>
+{% for g in last %}<tr data-sheet="/stats/{{ g.game_id }}/{{ p.id }}"><td>{{ g.game_date }}</td><td>{{ "@ " if not g.home }}{{ g.opp }} {{ logo(g.opp, team_info) }}</td><td class="{{ 'good' if g.margin > 0 else 'bad' }}">{{ "W" if g.margin > 0 else "L" }} {{ g.margin|signed(0) }}</td><td>{{ g.min|num(0) }}</td><td><b>{{ g.pts }}</b></td>{% for c in ["reb", "ast", "stl", "blk", "tov"] %}<td>{{ g[c] }}</td>{% endfor %}<td>{{ g.fgm }}/{{ g.fga }}</td><td>{{ g.fg3m }}/{{ g.fg3a }}</td><td>{{ g.ftm }}/{{ g.fta }}</td><td><button class="link">Details</button></td></tr>{% endfor %}
+</table></div></section>
+{% endblock %}

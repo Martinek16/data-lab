@@ -1,0 +1,12 @@
+{% macro logo(team, info) %}<img class="logo" src="https://cdn.nba.com/logos/nba/{{ info[team].team_id }}/primary/L/logo.svg" alt="{{ team }}">{% endmacro %}
+{% macro face(id) %}<img class="face" src="https://cdn.nba.com/headshots/nba/latest/260x190/{{ id }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endmacro %}
+{% macro bet(id, odds, text="") %}<button class="odds" data-bet="{{ id }}" title="Add to ticket">{% if text %}<span>{{ text }}</span>{% endif %}<span>{{ "%.2f"|format(odds) }}</span></button>{% endmacro %}
+{% macro show(value, kind) %}{% if kind == "num" %}{{ value|num }}{% elif kind == "percent" %}{{ value|percent }}{% elif kind == "signed" %}{{ value|signed }}{% else %}{{ value }}{% endif %}{% endmacro %}
+{% macro stat_table(columns, rows, rank, rank_name) %}
+<div class="scroll"><table class="stat-table even">
+  <tr><th></th>{% for key, name, kind in columns %}<th>{{ name }}</th>{% endfor %}</tr>
+  {% for title, row in rows %}<tr><td>{{ title }}</td>{% for key, name, kind in columns %}<td>{{ show(row[key], kind) }}</td>{% endfor %}</tr>{% endfor %}
+  {% if rank %}<tr class="rank"><td>{{ rank_name }}</td>{% for key, name, kind in columns %}{% set place = rank.get(key) %}<td class="{{ 'good' if place and place <= 5 }}">{{ place ~ "." if place else "" }}</td>{% endfor %}</tr>{% endif %}
+</table></div>
+{% endmacro %}
+{% macro form(games) %}<span class="form">{% for g in games %}<i class="{{ g.result }}" title="{{ g.text }}" data-sheet="/box/{{ g.game_id }}">{{ g.result }}</i> {% endfor %}</span>{% endmacro %}

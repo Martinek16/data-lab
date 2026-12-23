@@ -1,0 +1,81 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9ecf1; color: #14213a; font: 16px/1.45 Arial, sans-serif; }
+nav { background: #0c1f3d; color: #fff; padding: 14px max(16px, calc((100% - 1128px) / 2)); display: flex;   /* in line with the page below */
+      flex-wrap: wrap; justify-content: flex-end; gap: 8px 20px; }
+nav b { margin-right: auto; }
+nav a { color: #fff; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav a.on { font-weight: bold; }
+main { max-width: 1160px; margin: 0 auto; padding: 0 16px 40px; }
+h1 { font-size: 28px; margin: 24px 0 8px; }
+h2 { font-size: 20px; margin: 28px 0 8px; }
+.note { background: #fff4e6; padding: 10px 14px; }
+.favourites { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.favourites li { background: #fff; padding: 8px 12px; }
+.favourites span { display: block; font-size: 14px; }
+.favourites b { font-size: 24px; }
+
+/* title on the left, choice on the right */
+.title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
+.title .pills { margin: 8px 0; }
+
+/* the same column widths in every view, so the table does not jump */
+table.fixed { table-layout: fixed; }
+table.fixed col.name { width: 180px; }
+table.chances { min-width: 940px; }
+table.chances col.num { width: 40px; }
+table.chances col.zone { width: 62px; }
+table.teams { min-width: 940px; }
+th.gap, td.gap { padding-left: 22px; border-left: 2px solid #d8dde6; }
+table.chances col.pct { width: 54px; }
+table.chances col.win { width: 66px; }
+table.chances col.change { width: 50px; }
+table.chances col.name { width: 168px; }
+.pct-cell { background: #f4f6fb; }   /* columns with percentages */
+.groups th { border-bottom: 2px solid #b9c1cf; }
+tr.on td { background: #dfe6f5; }
+table.teams th, table.teams td { padding-left: 4px; padding-right: 4px; }
+table.teams th.gap, table.teams td.gap { padding-left: 10px; }
+
+/* wide content scrolls inside its box on a phone */
+.scroll { overflow-x: auto; background: #fff; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 6px 8px; text-align: center; border-bottom: 1px solid #d8dde6; white-space: nowrap; }
+th { font-size: 13px; vertical-align: bottom; }
+th button[title] { text-decoration: underline dotted; }
+td.main { font-weight: bold; }
+td.minor { font-size: 13px; color: #5b667a; }
+th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+th button:hover { text-decoration: underline; }
+th[aria-sort=ascending] button::after { content: " \25B2"; }
+th[aria-sort=descending] button::after { content: " \25BC"; }
+.good { color: #14743c; }
+.bad { color: #b3261e; }
+
+/* colour on the left: last 16, play-off, out */
+.z1 td:first-child, .legend .z1 { border-left: 6px solid #14743c; }
+.z2 td:first-child, .legend .z2 { border-left: 6px solid #d9a100; }
+.z3 td:first-child, .legend .z3 { border-left: 6px solid #b3261e; }
+.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; }
+.legend li { padding-left: 8px; }
+
+.pills a { display: inline-block; background: #fff; padding: 7px 14px; margin: 0 6px 6px 0; text-decoration: none; color: inherit; }
+.pills a.on { background: #0c1f3d; color: #fff; }
+summary { cursor: pointer; font-weight: bold; margin-bottom: 10px; }
+
+/* every column has the same height, so the pairs stand between the pairs they come from */
+.bracket { display: flex; gap: 10px; min-width: 950px; padding: 0 10px 12px; }
+.bracket section { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bracket h3 { margin: 14px 0; font-size: 16px; }
+.ties { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+.tie { border: 1px solid #b9c1cf; font-size: 13px; }
+.tie button { display: flex; width: 100%; justify-content: space-between; gap: 6px; padding: 6px 8px; font: inherit; color: inherit; background: #fff; border: 0; text-align: left; cursor: pointer; }
+.tie button:hover { text-decoration: underline; }
+.tie button span + span { white-space: nowrap; font-size: 12px; }
+.champion { font-size: 18px; }
+.tie button.win { background: #dcefe2; font-weight: bold; }
+td.good, small.good { color: #14743c; }
+td.bad, small.bad { color: #b3261e; }
+table.chances th, table.chances td { padding-left: 4px; padding-right: 4px; }
+table.chances th.gap, table.chances td.gap { padding-left: 4px; }
+td a { color: inherit; }

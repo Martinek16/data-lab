@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, face, stat_table, form %}
+{% block title %}{{ team_info[abbr].name }} | {% endblock %}
+{% block content %}
+<div class="head"><img src="https://cdn.nba.com/logos/nba/{{ team_info[abbr].team_id }}/primary/L/logo.svg" alt=""><div><h1>{{ team_info[abbr].name }}</h1><span class="muted">{{ team_info[abbr].arena }}</span><div>{{ form(t.form) }}</div></div>
+<div class="head-right">{% if next_game %}Today: <a href="/game/{{ next_game.home_team }}">{{ next_game.away_team }} @ {{ next_game.home_team }}</a>, our chance <b>{{ (next_game.prob if next_game.home_team == abbr else 1 - next_game.prob)|percent }}</b>{% else %}No game today{% endif %}
+{% for i in injuries %}<div class="muted">{% if i.id %}<a href="/player/{{ i.id }}">{{ i.player }}</a>{% else %}{{ i.player }}{% endif %}: {{ i.status|lower }}</div>{% endfor %}</div></div>
+<section class="card">
+  <p class="summary">{{ team_info[abbr].conference }}: <b>{{ t.seed }}. of 15</b>. Attack: <b>{{ t.rank.scored }}. of 30</b>. Defense: <b>{{ t.rank.allowed }}. of 30</b>. Point difference: <b>{{ t.rank.margin }}. of 30</b>. Total points in their games: <b>{{ t.points|num }}</b> on average, <b>{{ t.last10.points|num }}</b> in the last 10.</p>
+  {% set rows = [("Season", t), ("Last 10", t.last10), ("Home", t.home), ("Away", t.away)] %}
+  <h2>Attack</h2>{{ stat_table(attack_columns, rows, t.rank, "League rank") }}
+  <h2 style="margin-top: 20px">Defense, what they allow</h2>{{ stat_table(defense_columns, rows, t.rank, "League rank") }}
+  <p class="muted">Rank 1 is the best of 30 teams. In defense that means the lowest points and percentages of the opponent. For total points 1 is only the highest number.</p>
+</section>
+<section class="card"><h2>Players</h2><div class="scroll"><table class="sortable even">
+<thead><tr><th>Player</th><th>Position</th><th>Games</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th><th>Tov</th><th>FG</th><th>3P</th><th>FT</th><th>Value</th></tr></thead>
+<tbody>{% for p in roster %}<tr><td>{{ face(p.id) }} <a href="/player/{{ p.id }}">{{ p.name }}</a></td><td>{{ p.position }}</td><td>{{ p.games }}</td>{% for c in ["min", "pts", "reb", "ast", "stl", "blk", "tov"] %}<td>{{ p[c]|num }}</td>{% endfor %}<td>{{ p.fg|percent }}</td><td>{{ p.fg3|percent }}</td><td>{{ p.ft|percent }}</td><td>{{ p.value|signed }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="card"><h2>Games</h2><div class="scroll"><table>
+<tr><th>Date</th><th>Opponent</th><th>Result</th><th>Total</th><th>Handicap</th><th>Over/under</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th></th></tr>
+{% for g in results %}<tr data-sheet="/box/{{ g.game_id }}"><td>{{ g.game_date }}</td><td>{{ "@ " if g.where == "away" }}{{ g.opp }} {{ logo(g.opp, team_info) }}</td><td class="{{ 'good' if g.margin > 0 else 'bad' }}">{{ "W" if g.margin > 0 else "L" }} {{ g.scored }}:{{ g.allowed }}</td><td>{{ g.points }}</td>{% for v, win, lose in [(g.beat_spread, "covered", "missed"), (g.beat_total, "over", "under")] %}<td>{% if v != v %}-{% elif v == 0 %}push{% else %}{{ win if v > 0 else lose }} <span class="muted">{{ v|signed }}</span>{% endif %}</td>{% endfor %}{% for q in ["q1", "q2", "q3", "q4"] %}<td>{{ g[q]|int }}</td>{% endfor %}<td><button class="link">Box score</button></td></tr>{% endfor %}
+</table></div></section>
+{% endblock %}

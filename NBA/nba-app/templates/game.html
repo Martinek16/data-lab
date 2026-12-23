@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, face, bet, show %}
+{% block title %}{{ g.away_team }} @ {{ g.home_team }} | {% endblock %}
+{% block content %}
+{% set names = {"winner": "Winner", "handicap": "Spread", "total": "Total"} %}
+<section class="card" style="margin-top: 20px">
+  <div class="score">
+    <div class="side"><div><a href="/team/{{ g.away_team }}">{{ team_info[g.away_team].name }}</a><span class="muted">{{ away.record }}, away {{ away.away.record }}</span></div>{{ logo(g.away_team, team_info) }}</div>
+    <div><span class="muted">We expect</span><span class="result">{{ g.away_expected|num }} : {{ g.home_expected|num }}</span><time class="muted" datetime="{{ g.start_utc }}"></time></div>
+    <div class="side">{{ logo(g.home_team, team_info) }}<div><a href="/team/{{ g.home_team }}">@ {{ team_info[g.home_team].name }}</a><span class="muted">{{ home.record }}, home {{ home.home.record }}</span></div></div>
+  </div>
+  <div class="chance"><b>{{ (1 - g.prob)|percent }}</b><div class="bar"><i style="flex: {{ 1 - g.prob }}; background: {{ team_info[g.away_team].primary_color }}"></i><i style="flex: {{ g.prob }}; background: {{ team_info[g.home_team].primary_color }}"></i></div><b>{{ g.prob|percent }}</b></div>
+</section>
+
+<section class="card">
+  <h2>Our picks</h2>
+  <p class="muted">We played this game 100,000 times, only with our own statistics. An average game has {{ g.usual|num }} points. Odds = 1 / chance, a bet is good only if your bookmaker pays more.</p>
+  <div class="picks">
+  {% for b in g.picks %}
+    <div>
+      <span class="muted">{{ names[b.type] }}</span>
+      <div class="pick"><span class="big">{{ team_info[b.team].short ~ " win" if b.type == "winner" else b.text }}</span>{{ bet(b.id, b.odds) }}</div>
+      <p>We say <b class="{{ 'good' if b.model >= 0.65 }}">{{ b.model|percent }}</b>. This season we said {{ tested[b.type].said|percent }} on average and were right in {{ tested[b.type].share|percent }}.</p>
+      <h3 class="good">For</h3><ul>{% for r in b["for"] %}<li>{{ r }}</li>{% else %}<li>Nothing special.</li>{% endfor %}</ul>
+      <h3 class="bad">Against</h3><ul>{% for r in b.against %}<li>{{ r }}</li>{% else %}<li>Nothing special.</li>{% endfor %}</ul>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="card" id="top">
+  <h2>Best player bets</h2>
+  <p class="muted">The hardest number that we still give at least 70%. He also had to do it in 80% of his games this season and in 8 of the last 10, and something today must speak for it: who is out, the opponent, his role or his form. Change the number and everything below is calculated again.</p>
+  {% if not g.top %}<p>Nobody is good enough in this game.</p>{% endif %}
+</section>
+
+<div class="two">
+<section class="card">
+  <h2>Compare</h2>
+  <table class="compare">
+    <tr><td>{{ logo(g.away_team, team_info) }} {{ g.away_team }}</td><td></td><td>{{ logo(g.home_team, team_info) }} {{ g.home_team }}</td></tr>
+    {% macro line(name, a, h, kind="num", less=false, best=true) %}
+    <tr><td class="{{ 'best' if best and show(a, kind) != show(h, kind) and (a < h if less else a > h) }}">{{ show(a, kind) }}</td><td>{{ name }}</td><td class="{{ 'best' if best and show(a, kind) != show(h, kind) and (h < a if less else h > a) }}">{{ show(h, kind) }}</td></tr>
+    {% endmacro %}
+    {{ line("last 10 games", away.last10.record, home.last10.record, "text", best=false) }}
+    {{ line("points scored", away.scored, home.scored) }}
+    {{ line("scored, last 10", away.last10.scored, home.last10.scored) }}
+    {{ line("points allowed", away.allowed, home.allowed, less=true) }}
+    {{ line("allowed, last 10", away.last10.allowed, home.last10.allowed, less=true) }}
+    {{ line("total points in their games", away.points, home.points, best=false) }}
+    {{ line("total points, last 10", away.last10.points, home.last10.points, best=false) }}
+    {{ line("handicap covered", away.covered, home.covered, "text", best=false) }}
+    {{ line("went over", away.over, home.over, "text", best=false) }}
+    {{ line("attack rank", away.rank.scored, home.rank.scored, "text", less=true) }}
+    {{ line("defense rank", away.rank.allowed, home.rank.allowed, "text", less=true) }}
+    {{ line("field goals", away.fg, home.fg, "percent") }}
+    {{ line("three points", away.fg3, home.fg3, "percent") }}
+    {{ line("rebounds", away.reb, home.reb) }}
+    {{ line("assists", away.ast, home.ast) }}
+    {{ line("turnovers", away.tov, home.tov, less=true) }}
+    {{ line("days since last game", rest[g.away_team]|num(0), rest[g.home_team]|num(0), "text", best=false) }}
+  </table>
+</section>
+<div>
+<section class="card">
+  <h2>Last games between them</h2>
+  {% set m = g.meetings %}
+  {% if m %}
+  {% set wins = m|selectattr("margin", "gt", 0)|list|length %}
+  <p>{{ g.away_team }} <b>{{ m|length - wins }} : {{ wins }}</b> {{ g.home_team }}. Average <b>{{ (m|sum(attribute="opp_pts") / m|length)|num }} : {{ (m|sum(attribute="pts") / m|length)|num }}</b>, total <b>{{ ((m|sum(attribute="pts") + m|sum(attribute="opp_pts")) / m|length)|num }}</b> points.</p>
+  <table><tr><th>Date</th><th>{{ g.away_team }}</th><th>{{ g.home_team }}</th><th>Total</th><th>Played at</th></tr>
+  {% for x in m %}<tr><td>{{ x.game_date }}</td><td>{% if x.margin < 0 %}<b>{{ x.opp_pts|int }}</b>{% else %}{{ x.opp_pts|int }}{% endif %}</td><td>{% if x.margin > 0 %}<b>{{ x.pts|int }}</b>{% else %}{{ x.pts|int }}{% endif %}</td><td>{{ (x.pts + x.opp_pts)|int }}</td><td>{{ g.home_team if x.is_home else g.away_team }}</td></tr>{% endfor %}</table>
+  <p class="muted">Also from past seasons, the teams were different then. Our model does not use these games as a special reason.</p>
+  {% else %}<p>No games.</p>{% endif %}
+</section>
+<section class="card">
+  <h2>What moves our statistics</h2>
+  <table>
+    {% for f in g.factors %}{% set c = f.change * 100 %}
+    <tr><td>{{ f.name }}</td><td>{% if c|abs < 0.5 %}<span class="muted">no difference</span>{% else %}{{ g.home_team if c > 0 else g.away_team }} +{{ "%.0f"|format(c|abs) }}%{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="card">
+  {% for s in sides %}
+  <h3>{{ team_info[s.team].short }} injuries</h3>
+  <ul>{% for i in s.injuries %}<li>{% if i.id %}<a href="/player/{{ i.id }}">{{ i.player }}</a>{% else %}{{ i.player }}{% endif %}: {{ i.status|lower }} <span class="muted">({{ i.reason }})</span></li>{% else %}<li>Nobody on the report.</li>{% endfor %}</ul>
+  {% endfor %}
+</section>
+</div>
+</div>
+
+{% for s in sides %}
+<section class="card">
+  <h2>{{ logo(s.team, team_info) }} {{ team_info[s.team].short }}, expected today</h2>
+  <div class="scroll"><table class="sortable">
+    <thead><tr><th>Player</th><th>Minutes</th><th data-toggle>Points</th><th class="q" hidden>Q1</th><th class="q" hidden>Q2</th><th class="q" hidden>Q3</th><th class="q" hidden>Q4</th><th>Rebounds</th><th>Assists</th><th>Points, last 10</th></tr></thead>
+    <tbody>
+    {% for p in s.players %}
+    <tr><td>{{ face(p.player_id) }} <a href="/player/{{ p.player_id }}">{{ p.name }}</a></td><td>{{ p.minutes|num(0) }}</td><td><b>{{ p.periods[0].expected|num }}</b></td>
+    {% for q in range(1, 5) %}<td class="q" hidden>{{ p.periods[q].expected|num if q in p.periods else "-" }}</td>{% endfor %}
+    <td><b>{{ p.reb|num }}</b></td><td><b>{{ p.ast|num }}</b></td><td>{{ p.last10|num }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted">Click Points to see the quarters.</p>
+</section>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script>
+const BETS = {{ bets|tojson }}, LINES = {{ lines|tojson }}, TOP = {{ g.top|tojson }};
+const TEAMS = { {% for t, i in team_info.items() %}{{ t|tojson }}: [{{ i.primary_color|tojson }}, {{ i.team_id|tojson }}],{% endfor %} };
+</script><script src="{{ url_for('static', filename='bets.js') }}"></script><script>
+for (const key of TOP) {
+  const details = el("div", "", "details");
+  document.querySelector("#top").append(playerRow(lines[key], details), details);
+}
+</script>{% endblock %}

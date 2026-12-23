@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo %}
+{% block title %}Predictions | {% endblock %}
+{% macro small(x) %}{% if x == 0 %}-{% elif x < 0.01 %}&lt;1%{% else %}{{ x|percent }}{% endif %}{% endmacro %}
+{% macro match(m) %}
+<div class="tie">{% if m %}{% for t in m.teams %}<a href="/team/{{ t.team }}" class="{{ 'won' if t.team == m.winner }}"><small>{{ t.seed or "" }}</small>{{ logo(t.team, team_info) }} <b>{{ t.team }}</b><span>{% if t.points is defined and t.points is not none %}<b>{{ t.points }}</b> {% elif t.team == m.winner and m.score %}<b>{{ m.score }}</b> {% endif %}<small>{{ t.chance|percent }}</small></span></a>{% endfor %}{% else %}<span class="muted">not known yet</span>{% endif %}</div>
+{% endmacro %}
+{% macro bracket(b, names) %}
+<div class="bracket" style="--columns: {{ names|length }}">
+  {% for name in names %}<h3>{{ name }}</h3>{% endfor %}
+  {% for round in b.East %}<div class="round">{% for m in round %}{{ match(m) }}{% endfor %}</div>{% endfor %}
+  <div class="round final">{{ match(b.final) }}</div>
+  {% for round in b.West|reverse %}<div class="round">{% for m in round %}{{ match(m) }}{% endfor %}</div>{% endfor %}
+</div>
+{% endmacro %}
+{% block content %}
+<h1>Predictions</h1>
+{% set champion = playoffs.final.winner %}
+<section class="card">
+  <h2>Playoffs: {{ team_info[champion].name }} win the title</h2>
+  <p class="muted">We play every remaining game 100,000 times, the teams get their places from the average number of wins, and then we play every series 100,000 times. The likelier team goes on. The percentage is for that series only.</p>
+  {{ bracket(playoffs, ["East, round 1", "Semifinals", "East final", "NBA final", "West final", "Semifinals", "West, round 1"]) }}
+  <div class="two playin">{% for name in ["East", "West"] %}<div><h3>{{ name }} play-in</h3><div class="round">{% for m in playoffs.playin[name] %}<div><small class="muted">{{ ["7 against 8, winner is 7th", "9 against 10, loser is out", "last game for the 8th place"][loop.index0] }}</small>{{ match(m) }}</div>{% endfor %}</div></div>{% endfor %}</div>
+</section>
+<section class="card">
+  <h2>Chances of every team</h2>
+  <p class="muted">Here every simulation has its own places and its own playoffs, so this is the real chance for the title: {{ team_info[season[0].team].short }} {{ season[0].title|percent }}. "Before the season" is the same prediction from the ratings before the first game.</p>
+  <div class="scroll"><table class="sortable even teams-table">
+    <thead><tr><th>#</th><th>Team</th><th>Record</th><th>Wins at the end</th><th>Wins, before the season</th><th>Top 6</th><th>Play-in</th><th>Playoffs</th><th>NBA final</th><th>Champion</th><th>Champion, before the season</th></tr></thead>
+    <tbody>{% for t in season %}
+    <tr><td>{{ loop.index }}</td><td>{{ logo(t.team, team_info) }} <a href="/team/{{ t.team }}">{{ team_info[t.team].name }}</a></td><td>{{ stats[t.team].record }}</td><td>{{ t.wins|num(0) }}</td><td>{{ t.wins_before|num(0) }}</td>
+    {% for x in [t.top6, t.playin, t.playoffs, t.final] %}<td data-sort="{{ x }}">{{ small(x) }}</td>{% endfor %}<td data-sort="{{ t.title }}"><b>{{ small(t.title) }}</b></td><td data-sort="{{ t.before }}">{{ small(t.before) }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% set winner = cup|selectattr("real", "equalto", "Winner")|first %}
+<section class="card">
+  <h2>NBA Cup{% if winner %}: we said {{ team_info[cup[0].team].short }} ({{ cup[0].title|percent }}), {{ team_info[winner.team].short }} won{% endif %}</h2>
+  {{ bracket(cup_games, ["East quarterfinals", "East semifinal", "Final", "West semifinal", "West quarterfinals"]) }}
+  <p class="muted">Real results. The percentage is our chance before that game. The table uses only games before the first cup game. The cup does not give a place in the playoffs, but its games count in the regular season, all except the final.</p>
+  <div class="scroll"><table class="sortable even teams-table">
+    <thead><tr><th>#</th><th>Team</th><th>Group</th><th>Quarterfinal chance</th><th>Winner chance</th><th>What happened</th></tr></thead>
+    <tbody>{% for t in cup %}<tr><td>{{ loop.index }}</td><td>{{ logo(t.team, team_info) }} <a href="/team/{{ t.team }}">{{ team_info[t.team].name }}</a></td><td>{{ t.group }}</td><td data-sort="{{ t.knockout }}">{{ small(t.knockout) }}</td><td data-sort="{{ t.title }}"><b>{{ small(t.title) }}</b></td><td class="{{ 'good' if t.real != 'Group' }}" data-sort="{{ ['Group', 'Quarterfinal', 'Semifinal', 'Final', 'Winner'].index(t.real) }}">{{ t.real }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <div class="title"><h2>All {{ next_games|length }} remaining games</h2>
+  <label class="muted">Team <select data-filter="team"><option value="">All</option>{% for t in team_info|sort %}<option>{{ t }}</option>{% endfor %}</select></label></div>
+  <p class="muted">Every game is played 100,000 times from the team ratings. Injuries are not included, so today's games have more exact numbers on the page Games.</p>
+  <div class="long"><table id="list"><thead><tr><th>Date</th><th>Away</th><th></th><th>Home</th><th></th></tr></thead>
+  <tbody>{% for g in next_games %}<tr data-team="{{ g.away_team }} {{ g.home_team }}"><td>{{ g.game_date }}</td>{% for t, chance in [(g.away_team, 1 - g.chance), (g.home_team, g.chance)] %}<td>{{ team_info[t].short }}</td><td class="{{ 'win' if chance > 0.5 }}">{{ chance|percent }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

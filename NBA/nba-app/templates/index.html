@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo %}
+{% block content %}
+<h1>Today's games</h1>
+{% if not games %}<p>No games left today. New games come with the next update.</p>{% endif %}
+<div class="games">
+{% for g in games %}
+<a class="card" href="/game/{{ g.home_team }}">
+  <div class="top"><time datetime="{{ g.start_utc }}"></time><span>win, our odds</span></div>
+  {% for team, prob in [(g.away_team, 1 - g.prob), (g.home_team, g.prob)] %}
+  <div class="team">
+    {{ logo(team, team_info) }}
+    <div><b>{% if loop.last %}@ {% endif %}{{ team_info[team].short }}</b><small>{{ stats[team].record }}</small></div>
+    <span class="big">{{ prob|percent }}</span>
+    <span class="odds {{ 'best' if prob > 0.5 }}">{{ (1 / prob)|num(2) }}</span>
+  </div>
+  {% endfor %}
+</a>
+{% endfor %}
+</div>
+{% endblock %}

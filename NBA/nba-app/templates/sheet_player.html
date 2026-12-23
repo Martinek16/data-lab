@@ -1,0 +1,17 @@
+{% from "macros.html" import logo %}
+<h2>{{ s.player_name }}</h2>
+<p>{{ g.game_date }}: {{ logo(g.away_team, team_info) }} {{ g.away_team }} {{ g.away_pts }} : {{ g.home_pts }} {{ g.home_team }} {{ logo(g.home_team, team_info) }}</p>
+<div class="stats">
+{% for v, text in [(s.pts, "points"), (s.reb, "rebounds"), (s.ast, "assists"), (s.min|num(0), "minutes")] %}<div><span class="big">{{ v }}</span><span class="muted">{{ text }}</span></div>{% endfor %}
+</div>
+<div class="two" style="margin-top: 14px">
+<div><h3>Shooting</h3><table>
+{% for name, made, tried, pct in [("Field goals", s.fgm, s.fga, s.fg), ("2 points", s.fgm - s.fg3m, s.fga - s.fg3a, ((s.fgm - s.fg3m) / (s.fga - s.fg3a)) if s.fga > s.fg3a else none), ("3 points", s.fg3m, s.fg3a, s.fg3), ("Free throws", s.ftm, s.fta, s.ft)] %}
+<tr><td>{{ name }}</td><td>{{ made }}/{{ tried }}</td><td>{{ pct|percent }}</td></tr>{% endfor %}
+</table>
+<h3 style="margin-top: 14px">Points by quarter</h3><table><tr>{% for q in range(1, 5) %}<td>Q{{ q }}: <b>{{ s["q%d"|format(q)]|int }}</b></td>{% endfor %}</tr></table></div>
+<div><h3>Other</h3><table>
+{% for name, v in [("Offensive rebounds", s.oreb), ("Defensive rebounds", s.dreb), ("Steals", s.stl), ("Blocks", s.blk), ("Turnovers", s.tov), ("Fouls", s.pf), ("Plus/minus", s.plus_minus|signed(0))] %}<tr><td>{{ name }}</td><td>{{ v }}</td></tr>{% endfor %}
+</table></div>
+</div>
+<p><button class="link" data-sheet="/box/{{ g.game_id }}">Whole box score</button></p>

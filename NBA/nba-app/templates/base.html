@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}NBA Lab</title>
+<link rel="icon" href="https://cdn.nba.com/logos/leagues/logo-nba.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav><div class="nav-in">
+  <a class="brand" href="/"><img src="https://cdn.nba.com/logos/leagues/logo-nba.svg" alt="NBA"> Lab</a>
+  <div class="links">
+    {% for key, url, text in [("games", "/", "Games"), ("ticket", "/ticket", "Ticket"), ("teams", "/teams", "Teams"), ("players", "/players", "Players"), ("predictions", "/predictions", "Predictions"), ("results", "/results", "Results")] %}
+    <a href="{{ url }}" {% if page == key %}class="on"{% endif %}>{{ text }}{% if key == "ticket" %} <span class="count" id="count" hidden></span>{% endif %}</a>
+    {% endfor %}
+  </div>
+</div></nav>
+<p id="update" role="status" hidden></p>
+<main>{% block content %}{% endblock %}</main>
+<dialog id="sheet"><button class="close">Close</button><div id="sheet-content"></div></dialog>
+<script>const DATE = {{ date|tojson }}, VERSION = {{ version|tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

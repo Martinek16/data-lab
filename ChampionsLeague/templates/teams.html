@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import th, pills %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<h1>How strong are the teams?</h1>
+{{ pills("games", options, games) }}
+<p>{% if games == "all" %}All matches since 1 July {{ info.season[:4] }}: national league and European cups with qualifiers.{% elif games == "cl" %}Only Champions League matches of this season.{% else %}Only national league matches since 1 July {{ info.season[:4] }}.{% endif %}
+National cups are not included. Leagues have a different number of rounds until now, so the number of matches is not the same.
+{% if no_league %}<b>*</b> = the data has no national league for this team, so it has much fewer matches.{% endif %}</p>
+<details>
+<summary>What do the numbers mean?</summary>
+<ul>
+<li><b>Elo</b> is one number for strength. Every team started with 1500 in 2018. After each match the winner takes points
+from the loser: many for beating a stronger team, few for beating a weaker one, more for a big win. 100 points more means about a
+64 % chance on a neutral field (a draw counts as half). The Elo number always uses all matches since 2018. We calculate it ourselves from the results, it does not come from the API.</li>
+<li><b>±Elo</b>: Elo won or lost since 1 July in the matches chosen above. All matches also include qualifiers and other
+European cups, so it is not always the sum of Champions League and national league.</li>
+<li><b>Attack</b> 1.5 = scores 50 % more than its opponents usually allow. More is better.</li>
+<li><b>Defence</b> 0.7 = allows 30 % less than its opponents usually score. Less is better.</li>
+<li>Goals are per match.</li>
+</ul>
+</details>
+{% set change_of = {"all": "in all matches", "cl": "in the Champions League", "national": "in the national league"}[games] %}
+<div class="scroll"><table class="sort fixed teams">
+<colgroup><col class="num"><col class="name"><col span="14" class="num"></colgroup>
+<thead><tr>{{ th("#", "Place by Elo") }}{{ th("Team") }}{{ th("Elo", "Strength of the team") }}{{ th("±Elo", "Elo won or lost since 1 July " ~ change_of) }}{{ th("P", "Matches played", "gap") }}{% for short, full in [("W", "Won"), ("D", "Drawn"), ("L", "Lost")] %}{{ th(short, full) }}{% endfor %}{{ th("Att", "Attack, more is better", "gap") }}{% for short, full in [("Def", "Defence, less is better"), ("GF", "Goals scored per match"), ("GA", "Goals allowed per match")] %}{{ th(short, full) }}{% endfor %}{{ th("GF H", "Goals scored per match at home", "gap") }}{% for short, full in [("GF A", "Goals scored per match away"), ("GA H", "Goals allowed per match at home"), ("GA A", "Goals allowed per match away")] %}{{ th(short, full) }}{% endfor %}</tr></thead>
+<tbody>
+{% for t in teams %}
+{% set x = t["elo_" ~ games] %}{% set missing = games == "national" and t.team in no_league %}
+<tr><td>{{ loop.index }}</td><td class="main">{{ t.team }}{% if t.team in no_league %} <span title="No national league in the data">*</span>{% endif %}</td><td class="main">{{ "%.0f"|format(t.elo) }}</td><td class="{{ 'good' if x >= 0.5 else 'bad' if x <= -0.5 }}">{{ "-" if missing else "%+.0f"|format(x) }}</td><td class="minor gap">{{ t.played }}</td>{% for c in ["wins", "draws", "losses"] %}<td class="minor">{{ t[c] }}</td>{% endfor %}<td class="main gap">{{ t.attack|number }}</td><td class="main">{{ t.defence|number }}</td><td>{{ t.scored|number }}</td><td>{{ t.allowed|number }}</td><td class="minor gap">{{ t.scored_home|number }}</td>{% for c in ["scored_away", "allowed_home", "allowed_away"] %}<td class="minor">{{ t[c]|number }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

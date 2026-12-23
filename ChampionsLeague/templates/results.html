@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import th, legend %}
+{% block title %}Round by round{% endblock %}
+{% block content %}
+<h1>Round by round</h1>
+<p>Is the prediction from before the season coming true? The table after every round next to what we predicted
+before the first match. <b>Choose a round</b> to see it below.</p>
+
+<div class="scroll"><table>
+<thead><tr><th>Table</th><th title="Teams predicted in the top 8 that were there after this round">Predicted top 8 there</th><th title="Teams predicted in the top 24 that were there after this round">Predicted top 24 there</th><th title="Average difference between the predicted place and the place after this round">Error (places)</th><th title="Most likely winner, calculated after this round">Favourite then</th></tr></thead>
+<tbody>
+{% for r in rounds %}
+<tr{% if r.number == number %} class="on"{% endif %}><td class="main"><a href="?round={{ r.number }}#chosen"{% if r.number == number %} aria-current="true"{% endif %}>After round {{ r.number }}</a></td><td>{{ r.top8 }} of 8</td><td>{{ r.top24 }} of 24</td><td>{{ "%.1f"|format(r.error) }}</td><td>{{ r.favourite }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h2 id="chosen">After round {{ number }}</h2>
+{% if matches %}
+<h3>Matches of round {{ number }}</h3>
+<p>Chances before the round. The result that happened is bold. <b>Our pick</b> is the most likely of the three:
+it was right in <b>{{ matches|selectattr("right")|list|length }} of {{ matches|length }}</b> matches.</p>
+<div class="scroll"><table class="sort">
+<thead><tr>{{ th("Home") }}{{ th("Away") }}{{ th("Result") }}{{ th("Home wins", "Chance that the home team wins", "gap") }}{{ th("Draw") }}{{ th("Away wins", "Chance that the away team wins") }}{{ th("Our pick", "Green = it happened, red = it did not", "gap") }}</tr></thead>
+<tbody>
+{% for m in matches %}
+{% set c = m.chances %}{% set pick = m.home if c[0] == c|max else "Draw" if c[1] == c|max else m.away %}
+<tr><td>{{ m.home }}</td><td>{{ m.away }}</td><td class="main">{{ m.score }}</td>{% for x in c %}<td class="pct-cell {{ 'main' if loop.index0 == m.real else 'minor' }}{{ ' gap' if loop.first }}" data-value="{{ x }}">{{ x|percent }}</td>{% endfor %}<td class="gap {{ 'good' if m.right else 'bad' }}">{{ pick }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+<h3>Teams</h3>
+<p>The table after round {{ number }} next to the prediction from before the season.
+<span class="good">Green</span> / <span class="bad">red</span> = the team is / is not where we predicted.
+The chances are calculated after round {{ number }}, <b>±Win</b> = change of the chance to win since before the season.</p>
+<div class="scroll"><table class="sort">
+<thead>
+<tr class="groups"><th></th><th colspan="2" class="gap">After round {{ number }}</th><th colspan="2" class="gap">Before the season</th><th colspan="3" class="gap pct-cell">Chance in %</th></tr>
+<tr>{{ th("Team") }}{{ th("Place", "", "gap") }}{{ th("Pts", "Points after this round") }}{{ th("Finish", "Predicted: top 8, play-off (places 9-24) or out", "gap") }}{{ th("Pts", "Predicted points after 8 rounds") }}{{ th("Top 8", "Chance of top 8", "gap") }}{{ th("Win", "Chance to win the Champions League") }}{{ th("±Win", "Change since before the season, in percentage points") }}</tr></thead>
+<tbody>
+{% for t in teams %}
+{% set zone = "Top 8" if t.place <= 8 else "Play-off" if t.place <= 24 else "Out" %}
+<tr class="{{ {'Top 8': 'z1', 'Play-off': 'z2', 'Out': 'z3'}[zone] }}"><td class="main">{{ t.team }}</td><td class="gap">{{ t.place }}</td><td>{{ t.points }}</td><td class="gap {{ 'good' if t.start.zone == zone else 'bad' }}">{{ t.start.zone }}</td><td>{{ "%.0f"|format(t.start.expected) }}</td><td class="pct-cell minor gap" data-value="{{ t.top8 }}">{{ t.top8|percent }}</td><td class="pct-cell main" data-value="{{ t.winner }}">{{ t.winner|percent(1) }}</td><td class="pct-cell minor {{ 'good' if t.change > 0 else 'bad' if t.change < 0 }}" data-value="{{ t.change }}">{{ "%+.1f"|format(t.change) if t.change else "0" }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{{ legend() }}
+{% endblock %}

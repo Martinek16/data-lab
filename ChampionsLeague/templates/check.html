@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import th, legend %}
+{% block title %}Start vs now{% endblock %}
+{% block content %}
+<h1>Start of the season vs now</h1>
+<p>The prediction from the start of the season next to the real table after {{ info.rounds }} of 8 rounds.</p>
+<ul>
+<li><b>{{ summary.top8 }} of 8</b> teams predicted in the top 8 are there now (random guess: about 2).</li>
+<li><b>{{ summary.top24 }} of 24</b> teams predicted in the top 24 are there now (random guess: 16).</li>
+<li>The prediction is wrong by <b>{{ "%.1f"|format(summary.error) }} places</b> on average (random guess: about 12).</li>
+</ul>
+<p>The table is not final, the last {{ 8 - info.rounds }} rounds can still change it.
+<b>+/-</b> +5 = the team is 5 places better than predicted.</p>
+<div class="scroll"><table class="sort">
+<thead><tr>{{ th("#", "Real place now") }}{{ th("Team") }}{{ th("Pts", "Points now") }}{{ th("Pred", "Predicted place at the start") }}{{ th("+/-", "Places better (+) or worse (-) than predicted") }}{{ th("Start", "Where the prediction said the team goes") }}{{ th("Now", "Where the team would go now") }}{{ th("T8 start", "Chance of top 8 at the start") }}{{ th("T8 now", "Chance of top 8 now") }}{{ th("Win start", "Chance to win at the start") }}{{ th("Win now", "Chance to win now") }}</tr></thead>
+<tbody>
+{% for r in rows %}
+<tr class="{{ {'Top 8': 'z1', 'Play-off': 'z2', 'Out': 'z3'}[r.zone_now] }}"><td>{{ r.place }}</td><td class="main">{{ r.team }}</td><td>{{ r.points }}</td><td>{{ r.predicted }}</td><td class="main {{ 'good' if r.difference > 0 else 'bad' if r.difference < 0 }}">{{ "%+d"|format(r.difference) }}</td><td class="minor">{{ r.zone_start }}</td><td class="minor">{{ r.zone_now }}</td><td class="minor" data-value="{{ r.top8_start }}">{{ r.top8_start|percent }}</td><td class="minor" data-value="{{ r.top8_now }}">{{ r.top8_now|percent }}</td><td class="minor" data-value="{{ r.winner_start }}">{{ r.winner_start|percent(1) }}</td><td class="main" data-value="{{ r.winner_now }}">{{ r.winner_now|percent(1) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{{ legend() }}
+{% endblock %}
